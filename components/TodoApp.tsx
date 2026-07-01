@@ -13,8 +13,19 @@ export default function TodoApp() {
     const text = input.trim();
     if (!text) return;
 
-    setTodos((prev) => [...prev, { id: crypto.randomUUID(), text }]);
+    setTodos((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), text, completed: false },
+    ]);
     setInput("");
+  }
+
+  function handleToggle(id: string) {
+    setTodos((prev) =>
+      prev.map((todo) =>
+        todo.id === id ? { ...todo, completed: !todo.completed } : todo
+      )
+    );
   }
 
   function handleDelete(id: string) {
@@ -50,7 +61,23 @@ export default function TodoApp() {
               key={todo.id}
               className="flex items-center justify-between gap-2 rounded border border-gray-200 px-3 py-2 dark:border-gray-700"
             >
-              <span>{todo.text}</span>
+              <label className="flex flex-1 items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={todo.completed}
+                  onChange={() => handleToggle(todo.id)}
+                  className="h-4 w-4"
+                />
+                <span
+                  className={
+                    todo.completed
+                      ? "text-gray-400 line-through"
+                      : undefined
+                  }
+                >
+                  {todo.text}
+                </span>
+              </label>
               <button
                 type="button"
                 onClick={() => handleDelete(todo.id)}
